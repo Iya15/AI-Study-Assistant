@@ -22,11 +22,11 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 // ── Routes ─────────────────────────────────────────────────────────────────
-app.use('/api/auth', require('./routes/auth.routes'));
-// Future milestones:
-// app.use('/api/notes',      require('./routes/note.routes'));
-// app.use('/api/flashcards', require('./routes/flashcard.routes'));
-// app.use('/api/ai',         require('./routes/ai.routes'));
+app.use('/api/auth',       require('./routes/auth.routes'));
+app.use('/api/chat',       require('./routes/chat.routes'));
+app.use('/api/flashcards', require('./routes/flashcard.routes'));
+app.use('/api/reviewers',  require('./routes/reviewer.routes'));
+app.use('/api/materials',  require('./routes/material.routes'));
 
 // Health check — used by Render to confirm the server is alive
 app.get('/health', (req, res) => {

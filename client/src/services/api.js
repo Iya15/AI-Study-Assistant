@@ -1,16 +1,11 @@
 import axios from 'axios';
 
-/**
- * Pre-configured Axios instance.
- * All API calls go through here so the base URL and auth header
- * are set in one place.
- */
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
   withCredentials: true,
 });
 
-// Attach JWT from localStorage to every request
+// Attach the stored JWT to every outgoing request
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
@@ -19,14 +14,17 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Global response error handling
+// Handle 401 responses globally.
+// We dispatch a custom event instead of calling window.location.href so that:
+//  1. AuthContext can clear React state cleanly (triggers ProtectedRoute redirect)
+//  2. We avoid a circular import (api.js ← AuthContext ← api.js)
+//  3. Mid-session expiry (user is on /dashboard) is handled without a full page reload
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Token expired — clear local state and redirect to login
       localStorage.removeItem('token');
-      window.location.href = '/login';
+      window.dispatchEvent(new CustomEvent('auth:unauthorized'));
     }
     return Promise.reject(error);
   }

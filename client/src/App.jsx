@@ -1,35 +1,70 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider }          from './context/ThemeContext';
+import LoginPage          from './pages/LoginPage';
+import RegisterPage       from './pages/RegisterPage';
+import DashboardPage      from './pages/DashboardPage';
+import ChatPage           from './pages/ChatPage';
+import FlashcardsPage     from './pages/FlashcardsPage';
+import ReviewerPage         from './pages/ReviewerPage';
+import PDFSummarizerPage    from './pages/PDFSummarizerPage';
+import PlaceholderPage      from './pages/PlaceholderPage';
+import ProtectedRoute     from './components/ProtectedRoute';
+import DashboardLayout    from './components/layout/DashboardLayout';
+import LoadingSpinner     from './components/LoadingSpinner';
 
-// Pages will be imported here as they are built in later milestones
-// import HomePage from './pages/HomePage';
-// import LoginPage from './pages/LoginPage';
-// import DashboardPage from './pages/DashboardPage';
+/**
+ * Handles the root "/" redirect.
+ * Must render inside AuthProvider so useAuth() is available.
+ */
+function RootRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return <LoadingSpinner fullScreen />;
+  return <Navigate to={user ? '/dashboard' : '/login'} replace />;
+}
 
-function App() {
+export default function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-        <Routes>
-          {/* Placeholder — routes will be added per milestone */}
-          <Route
-            path="/"
-            element={
-              <div className="flex items-center justify-center min-h-screen">
-                <div className="text-center space-y-4">
-                  <h1 className="text-4xl font-bold text-indigo-600 dark:text-indigo-400">
-                    AI Study Assistant
-                  </h1>
-                  <p className="text-gray-500 dark:text-gray-400">
-                    Project scaffolding complete. Ready to build.
-                  </p>
-                </div>
-              </div>
-            }
-          />
-        </Routes>
-      </div>
+      {/*
+        Provider order matters:
+          ThemeProvider  — applies dark class to <html>, no auth dependency
+          AuthProvider   — needs Router context for future useNavigate calls
+      */}
+      <ThemeProvider>
+        <AuthProvider>
+          <Routes>
+            {/* ── Public routes ────────────────────────────────────── */}
+            <Route path="/"         element={<RootRedirect />} />
+            <Route path="/login"    element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+
+            {/* ── Protected routes ─────────────────────────────────── */}
+            {/*
+              Layout route pattern (React Router v6):
+              ProtectedRoute  → checks auth, renders Outlet
+              DashboardLayout → renders Sidebar + Topbar + Outlet
+              Individual pages → render as the innermost Outlet
+            */}
+            <Route element={<ProtectedRoute />}>
+              <Route element={<DashboardLayout />}>
+                <Route path="/dashboard"  element={<DashboardPage />} />
+                <Route path="/chat"       element={<ChatPage />} />
+                <Route path="/flashcards" element={<FlashcardsPage />} />
+                <Route path="/reviewer"   element={<ReviewerPage />} />
+                <Route path="/summarizer" element={<PDFSummarizerPage />} />
+                <Route path="/debugger"   element={<PlaceholderPage title="Code Debugger" />} />
+                <Route path="/notes"      element={<PlaceholderPage title="Notes" />} />
+                <Route path="/bookmarks"  element={<PlaceholderPage title="Bookmarks" />} />
+                <Route path="/settings"   element={<PlaceholderPage title="Settings" />} />
+              </Route>
+            </Route>
+
+            {/* Catch-all */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AuthProvider>
+      </ThemeProvider>
     </Router>
   );
 }
-
-export default App;

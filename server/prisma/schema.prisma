@@ -1,5 +1,8 @@
+// prisma-client-js generates a JavaScript + TypeScript typings client.
+// This is required for CommonJS (require()) — the newer "prisma-client"
+// provider generates TypeScript-only files incompatible with plain Node.js.
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../generated/prisma"
 }
 
@@ -89,14 +92,17 @@ model ChatMessage {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 model StudyMaterial {
-  id            String   @id @default(uuid())
-  userId        String
-  title         String
-  fileUrl       String                  // Cloudinary secure_url
-  fileType      String                  // "pdf" | "image" | "docx"
-  extractedText String?  @db.Text      // Nullable — filled after OCR / parse
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                 String   @id @default(uuid())
+  userId             String
+  title              String
+  fileUrl            String                  // Cloudinary secure_url
+  fileType           String                  // "pdf" | "image/jpeg" | etc.
+  cloudinaryPublicId String?                 // Stored for deletion — Cloudinary requires it
+  fileSize           Int?                    // bytes — shown in UI as "2.4 MB"
+  pageCount          Int?                    // PDF page count from pdf-parse
+  extractedText      String?  @db.Text      // Filled on upload; null if parse fails
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
