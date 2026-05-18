@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+// In Prisma v7, the connection URL lives in prisma.config.ts — not here.
+// The datasource block only declares the provider type.
+datasource db {
+  provider = "postgresql"
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ENUMS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// USER
+// Central entity — every other table hangs off this one via userId.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique          // @unique already creates a B-tree index
+  password  String
+  role      UserRole @default(STUDENT)
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chatSessions   ChatSession[]
+  studyMaterials StudyMaterial[]
+  flashcardSets  FlashcardSet[]
+  reviewers      Reviewer[]
+  notes          Note[]
+  bookmarks      Bookmark[]
+  aiUsageLogs    AiUsageLog[]
+
+  @@map("users")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// CHAT
+// A Session groups messages into one conversation.
+// Messages are ordered by createdAt (ascending) when fetched.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+model ChatSession {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages ChatMessage[]
+
+  @@index([userId])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id        String      @id @default(uuid())
+  sessionId String
+  role      MessageRole
+  content   String      @db.Text
+  createdAt DateTime    @default(now())
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("chat_messages")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// STUDY MATERIALS
+// Uploaded PDFs / images stored on Cloudinary.
+// extractedText is populated asynchronously after upload for AI processing.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+model StudyMaterial {
+  id            String   @id @default(uuid())
+  userId        String
+  title         String
+  fileUrl       String                  // Cloudinary secure_url
+  fileType      String                  // "pdf" | "image" | "docx"
+  extractedText String?  @db.Text      // Nullable — filled after OCR / parse
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("study_materials")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// FLASHCARDS
+// Sets group cards by subject. Cascade delete removes all cards when a set
+// is deleted so orphaned rows never accumulate.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+model FlashcardSet {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  subject   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flashcards Flashcard[]
+
+  @@index([userId])
+  @@map("flashcard_sets")
+}
+
+model Flashcard {
+  id        String   @id @default(uuid())
+  setId     String
+  question  String   @db.Text
+  answer    String   @db.Text
+  createdAt DateTime @default(now())
+
+  set FlashcardSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+
+  @@index([setId])
+  @@map("flashcards")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// REVIEWERS
+// AI-generated study reviewers stored as Markdown.
+// The subject field allows filtering by topic on the dashboard.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+model Reviewer {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  content   String   @db.Text    // Markdown
+  subject   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("reviewers")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// NOTES
+// User-written study notes stored as Markdown.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+model Note {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  content   String   @db.Text    // Markdown
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("notes")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// BOOKMARKS
+// Polymorphic — one table bookmarks any content type.
+// referenceType: "flashcard_set" | "reviewer" | "note" | "material"
+// referenceId:   UUID of the target row
+// @@unique prevents duplicate bookmarks for the same item.
+// Trade-off: no FK enforcement — application layer must validate referenceId.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+model Bookmark {
+  id            String   @id @default(uuid())
+  userId        String
+  referenceType String
+  referenceId   String
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, referenceType, referenceId])
+  @@index([userId])
+  @@map("bookmarks")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// AI USAGE LOGS
+// Tracks token consumption per feature per user.
+// Used for rate limiting (count rows in the last 24 h) and analytics.
+// @@index([createdAt]) supports the "usage since <timestamp>" query pattern.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+model AiUsageLog {
+  id         String   @id @default(uuid())
+  userId     String
+  feature    String                       // "chat" | "reviewer" | "flashcard" | "summarizer" | "debugger"
+  tokensUsed Int
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, createdAt])            // Composite: filter by user AND time window
+  @@map("ai_usage_logs")
+}

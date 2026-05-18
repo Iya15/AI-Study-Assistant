@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create *)",
+      "Bash(npm install *)",
+      "Bash(npx tailwindcss *)",
+      "Bash(npx prisma *)",
+      "Bash(Remove-Item -Force \"c:\\\\Users\\\\allia\\\\personal_projects\\\\AI_Study_Assistant\\\\client\\\\src\\\\App.css\")",
+      "Bash(Write-Host \"Removed App.css\")",
+      "Bash(timeout 10 npx vite build)",
+      "Bash(node --check server.js)",
+      "Bash(node --check controllers/auth.controller.js)",
+      "Bash(node --check routes/auth.routes.js)",
+      "Bash(node --check middleware/auth.middleware.js)",
+      "Bash(node --check middleware/validate.middleware.js)"
+    ]
+  }
+}
