@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 
 export default function DashboardLayout({ children }) {
+  const location = useLocation();
+
   // ── Mobile sidebar: shown/hidden via translate-x transform
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -41,7 +43,11 @@ export default function DashboardLayout({ children }) {
           overflow-hidden keeps the layout locked; pages that need to scroll
           wrap their content in their own overflow-y-auto container.
         */}
-        <main className="flex-1 overflow-hidden">
+        {/*
+          key={location.pathname} forces React to remount <main> on every
+          route change, re-triggering the animate-page-in CSS animation.
+        */}
+        <main key={location.pathname} className="flex-1 overflow-hidden animate-page-in">
           {children ?? <Outlet />}
         </main>
       </div>

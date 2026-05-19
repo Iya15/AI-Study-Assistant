@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Sparkles, Save, Loader2, AlertCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
 import flashcardService from '../../services/flashcard.service';
 import FlashcardPreview from './FlashcardPreview';
 import { cn } from '../../utils/cn';
@@ -85,11 +86,12 @@ export default function FlashcardGenerator({ onSaved }) {
       setCards([]);
       setSetTitle('');
       setTopic('');
+      toast.success(`"${saved.title}" saved — ${saved.flashcards.length} cards ready!`);
       onSaved?.(saved);
     } catch (err) {
-      setSaveError(
-        err.response?.data?.error || 'Failed to save. Please try again.',
-      );
+      const msg = err.response?.data?.error || 'Failed to save. Please try again.';
+      setSaveError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }

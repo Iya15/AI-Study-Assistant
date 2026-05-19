@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Sparkles, Save, Loader2, AlertCircle, ChevronDown } from 'lucide-react';
+import toast from 'react-hot-toast';
 import reviewerService from '../../services/reviewer.service';
 import ReviewerContent from './ReviewerContent';
 import { cn } from '../../utils/cn';
@@ -90,9 +91,12 @@ export default function ReviewerGenerator({ onSaved }) {
       setSaveTitle('');
       setTopic('');
       setInputText('');
+      toast.success(`"${saved.title}" saved to My Reviewers!`);
       onSaved?.(saved);
     } catch (err) {
-      setSaveError(err.response?.data?.error || 'Failed to save reviewer. Please try again.');
+      const msg = err.response?.data?.error || 'Failed to save reviewer. Please try again.';
+      setSaveError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }

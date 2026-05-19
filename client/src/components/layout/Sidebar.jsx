@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, MessageSquare, Layers, BookOpen,
-  FileText, Terminal, PenLine, Bookmark,
+  FileText, Terminal, PenLine, Bookmark, TrendingUp,
   Settings, LogOut, Brain, PanelLeftClose, PanelLeftOpen, X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -20,6 +20,7 @@ const NAV_ITEMS = [
   { to: '/debugger',   label: 'Code Debugger',   icon: Terminal        },
   { to: '/notes',      label: 'Notes',           icon: PenLine         },
   { to: '/bookmarks',  label: 'Bookmarks',       icon: Bookmark        },
+  { to: '/analytics', label: 'Analytics',       icon: TrendingUp      },
 ];
 
 const BOTTOM_NAV = [
