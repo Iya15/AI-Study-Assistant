@@ -31,13 +31,8 @@ Thumbs.db
 npm-debug.log*
 yarn-error.log*
 
+# ── Tool-specific files ────────────────────────────────────────────────────
 .claude
 .agents
-
-package-lock.json
 skills-lock.json
 settings-lock.json
-package-lock.json
-package.json
-package-lock.json
-package.json
