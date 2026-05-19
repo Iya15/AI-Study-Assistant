@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, MessageSquare, Layers, BookOpen,
   FileText, Terminal, PenLine, Bookmark, TrendingUp,
-  Settings, LogOut, Brain, PanelLeftClose, PanelLeftOpen, X,
+  Settings, LogOut, Brain, PanelLeftClose, PanelLeftOpen, X, ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Avatar from '../ui/Avatar';
@@ -154,6 +154,15 @@ export default function Sidebar({ isMobileOpen, isCollapsed, onClose, onToggleCo
           {BOTTOM_NAV.map((item) => (
             <NavItem key={item.to} {...item} isCollapsed={isCollapsed} />
           ))}
+          {/* Admin link — only visible to ADMIN role users */}
+          {user?.role === 'ADMIN' && (
+            <NavItem
+              to="/admin"
+              label="Admin Panel"
+              icon={ShieldAlert}
+              isCollapsed={isCollapsed}
+            />
+          )}
         </div>
 
         {/* ── User footer ─────────────────────────────────────────────── */}

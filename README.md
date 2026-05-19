@@ -11,7 +11,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-4285F4?logo=google&logoColor=white)
 
-**Live Demo:** _Coming soon_
+**Live Demo:** [https://ai-study-assistant-sigma-ten.vercel.app](https://ai-study-assistant-sigma-ten.vercel.app)
 
 ---
 
