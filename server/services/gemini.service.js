@@ -1,4 +1,5 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const logger = require('../utils/logger');
 
 // ── Singleton ──────────────────────────────────────────────────────────────
 // The GoogleGenerativeAI client is created once and reused for every request.
@@ -74,7 +75,7 @@ async function sendChatMessage(messages, systemPrompt) {
     // Log token usage in development for cost/quota awareness.
     // tokensUsed includes system prompt tokens (API-counted); we cannot
     // easily separate them out, so we log the full total.
-    console.log(
+    logger.log(
       `[gemini] tokens — prompt: ${usage.promptTokenCount ?? '?'}, ` +
       `response: ${usage.candidatesTokenCount ?? '?'}, ` +
       `total: ${usage.totalTokenCount ?? '?'}`,

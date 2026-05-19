@@ -69,6 +69,11 @@ async function login(req, res) {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
+    // Banned users cannot log in
+    if (user.isActive === false) {
+      return res.status(403).json({ error: 'Your account has been deactivated. Please contact support.' });
+    }
+
     const token = generateToken(user.id, user.role);
 
     return res.status(200).json({
