@@ -10,16 +10,27 @@ const PORT = process.env.PORT || 5000;
 const isProd = process.env.NODE_ENV === 'production';
 
 // ── CORS ────────────────────────────────────────────────────────────────────
-// In production: CLIENT_URL must be set to the exact Vercel domain.
-// In development: allow localhost:5173 as a fallback.
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
+// Build an allowed-origins list from CLIENT_URL + local dev fallbacks.
+// Trailing slashes are stripped so mismatches (a common mistake) don't block.
+const rawClientUrl = process.env.CLIENT_URL || '';
+const allowedOrigins = [
+  rawClientUrl.replace(/\/$/, ''),          // production Vercel URL
+  'http://localhost:5173',                  // Vite dev default
+  'http://localhost:5174',                  // Vite fallback port
+].filter(Boolean);
+
+// Log so the Render build log confirms what's allowed (helps debugging)
+console.log('[CORS] allowed origins:', allowedOrigins);
 
 app.use(cors({
   origin(origin, callback) {
-    // Allow requests with no origin (Render health checks, curl, etc.)
+    // Allow requests with no origin (Render health checks, curl, Postman, etc.)
     if (!origin) return callback(null, true);
-    if (origin === allowedOrigin) return callback(null, true);
-    callback(new Error(`CORS: origin ${origin} not allowed`));
+    const normalized = origin.replace(/\/$/, '');
+    if (allowedOrigins.includes(normalized)) return callback(null, true);
+    // In development, allow any localhost port
+    if (!isProd && normalized.startsWith('http://localhost')) return callback(null, true);
+    callback(new Error(`CORS: origin "${origin}" not in allowed list`));
   },
   credentials: true,
 }));
